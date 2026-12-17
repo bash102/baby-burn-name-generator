@@ -272,7 +272,7 @@ def test_other_die_cut_scales_into_the_printable_area(monkeypatch, tmp_path, loa
 
 @pytest.mark.parametrize("reply, msg", [
     (status(media=0x00), "printer reports: no media"),
-    (status(err2=0x10), "printer reports: Cover opened while printing"),
+    (status(err2=0x10), "printer reports: cover open"),
     (status(70, 0, 0x0A), "unsupported roll: 70 mm continuous"),
     (status(60, 50), "unsupported roll: 60 × 50 mm die-cut"),
     (status(62, 0, 0x7F), "unsupported roll: media type 127"),
@@ -351,3 +351,9 @@ def test_loaded_media_text_is_cached_and_never_raises(monkeypatch):
     t[0] += printer.MEDIA_TTL_S
     assert printer.loaded_media(usb) == "usb gone"
     assert printer.loaded_media("file") == "Printing to files (DK-1234 layout)"
+
+
+def test_cover_open_reads_plainly():
+    from app.printer import _plain
+    assert _plain("Cover opened while printing (Except QL-500)") == "cover open"
+    assert _plain("End of media (die-cut size only)") == "end of media"

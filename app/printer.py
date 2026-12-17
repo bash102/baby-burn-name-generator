@@ -78,10 +78,15 @@ def query_media(target: str) -> dict:
         be.dispose()
 
 
+def _plain(error: str) -> str:
+    """brother_ql's error text for people: "Cover opened while printing (Except QL-500)" -> "cover open"."""
+    return {"Cover opened while printing (Except QL-500)": "cover open"}.get(error, error.split(" (")[0]).lower()
+
+
 def media_label(m: dict) -> Label:
     """The brother_ql label matching a status reply; PrintError (not retried) when nothing should be sent."""
     if m["errors"]:
-        raise PrintError("printer reports: " + "; ".join(m["errors"]))
+        raise PrintError("printer reports: " + "; ".join(_plain(e) for e in m["errors"]))
     if m["media_type"] == "No media":
         raise PrintError("printer reports: no media")
     endless = {"Continuous length tape": True, "Die-cut labels": False}.get(m["media_type"])
