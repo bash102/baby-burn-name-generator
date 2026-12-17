@@ -4,13 +4,15 @@ import time
 from dataclasses import replace
 
 import pytest
+from brother_ql.reader import interpret_response
 from PIL import Image
 
 from app.config import SAMPLE_DIR
-from app import admin
+from app import admin, printer
 from app.admin import preview_key
 from app.content import append_entry, load_content
 from app.printer import PrintError, make_printer
+from test_printer import DK1234, DK2205
 from test_web import Kiosk
 
 PIN = "s3cret"
@@ -219,6 +221,30 @@ def test_dashboard(k):
     html = k.c.get("/admin", headers=AUTH).data.decode()
     assert "watch &lt;this&gt;" in html and k.state.cloud.album_url() in html
     assert "Names remaining" in html and "Cloud errors" in html
+
+
+def _raises(e):
+    def query(target):
+        raise e
+    return query
+
+
+@pytest.mark.parametrize("query, shown", [
+    (lambda t: interpret_response(DK2205), "Loaded: 62 mm continuous tape"),
+    (lambda t: interpret_response(DK1234), "Loaded: DK-1234 die-cut 60 × 86 mm"),
+    (_raises(PrintError("printer not answering: no reply")), "printer not answering: no reply"),
+    (_raises(RuntimeError("usb stack fell over")), "usb stack fell over"),
+])
+def test_dashboard_shows_loaded_roll(k, monkeypatch, query, shown):
+    monkeypatch.setattr(printer, "_media_cache", {})
+    monkeypatch.setattr(printer, "query_media", query)
+    k.state.cfg = replace(k.state.cfg, printer="usb://0x04f9:0x209b")
+    r = k.c.get("/admin", headers=AUTH)
+    assert r.status_code == 200 and shown in r.data.decode()
+
+
+def test_dashboard_file_printer_roll(k):
+    assert "Printing to files (DK-1234 layout)" in k.c.get("/admin", headers=AUTH).data.decode()
 
 
 def test_provider_switch(k):

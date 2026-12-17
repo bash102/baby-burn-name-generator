@@ -145,6 +145,7 @@ form.ed .f input:not([type=checkbox]){flex:1;min-width:0}
 {% for k, c in by_kind.items() %}<tr><td><a href="/admin/review?kind={{ k }}">{{ k }}</a></td>
 <td>{{ c.approved }}</td><td>{{ c.draft }}</td><td>{{ c.rejected }}</td></tr>{% endfor %}</table></div></section>
 <section class="card"><h2>Printing</h2>
+<p>{{ media }}</p>
 <p class="act"><button data-post="/admin/test-print">Test print</button><button data-post="/admin/test-coloring">Test coloring page</button></p>
 <p>Coloring bonus: {% if st.cfg.coloring_odds %}1 in {{ st.cfg.coloring_odds }} guests, {% if coloring_pool %}{{ coloring_pool }} page{{ "s" if coloring_pool != 1 }} in pool{% else %}pool empty (inactive){% endif %}{% else %}off{% endif %}</p>
 <p><a href="/admin/reprints">Reprint a badge</a> <span class="hint">(search every badge since the last reset; failed prints listed first)</span></p></section>
