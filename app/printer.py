@@ -65,9 +65,15 @@ def query_media(target: str) -> dict:
             data = be.read()
             if not data:
                 time.sleep(0.05)
-        return interpret_response(data)
-    except Exception as e:  # silence (short reply), a USB error or a garbled header
+    except Exception as e:  # a USB error or timeout while asking
         raise PrintError(f"printer not answering: {e}") from e
+    else:
+        if not data:  # silence: a printer stuck in an error state sends nothing back
+            raise PrintError("printer not answering")
+        try:
+            return interpret_response(data)
+        except Exception as e:  # a short or garbled reply
+            raise PrintError(f"printer not answering: {e}") from e
     finally:
         be.dispose()
 
