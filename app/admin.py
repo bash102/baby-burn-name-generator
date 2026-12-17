@@ -28,6 +28,7 @@ from app.config import PROVIDERS
 from app.content import (KINDS, MAX_NAME, MAX_OPTION, MAX_PROMPT, MAX_QUIP, MAX_TAGLINE, STATUSES, ContentError,
                          append_entry, set_status, update_entry)
 from app.names import MATCH_LOG_COLS
+from app.printer import loaded_media
 from app.transform import get_provider
 
 log = logging.getLogger(__name__)
@@ -198,7 +199,7 @@ def dashboard():
         by_tag=sorted(st.names.remaining_by_tag().items()), low=st.cfg.low_names_warning, crit=min(CRITICAL_NAMES, st.cfg.low_names_warning),
         providers=sorted(PROVIDERS),
         album_url=st.cloud.album_url(), album_count=len(st.cloud.album.entries()),
-        updates=_updates(), coloring_pool=len(page_files(st.cfg.coloring_path)), sample_banner=st.cfg.content_is_sample and SAMPLE_BANNER, msg=request.args.get("msg"),
+        updates=_updates(), coloring_pool=len(page_files(st.cfg.coloring_path)), media=loaded_media(st.cfg.printer), sample_banner=st.cfg.content_is_sample and SAMPLE_BANNER, msg=request.args.get("msg"),
         tuning=_tuning(st.names.match_rows()[-10:][::-1], {n.id: n.name for n in st.content.names}))
 
 
